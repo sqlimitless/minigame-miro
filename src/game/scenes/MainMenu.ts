@@ -1,32 +1,52 @@
-import { Scene, GameObjects } from 'phaser';
+import { Scene } from 'phaser';
 
-export class MainMenu extends Scene
-{
-    background: GameObjects.Image;
-    logo: GameObjects.Image;
-    title: GameObjects.Text;
-
-    constructor ()
-    {
+export class MainMenu extends Scene {
+    constructor() {
         super('MainMenu');
     }
 
-    create ()
-    {
-        this.background = this.add.image(512, 384, 'background');
+    create() {
+        const { width, height } = this.scale;
 
-        this.logo = this.add.image(512, 300, 'logo');
+        this.cameras.main.setBackgroundColor('#000000');
 
-        this.title = this.add.text(512, 460, 'Main Menu', {
-            fontFamily: 'Arial Black', fontSize: 38, color: '#ffffff',
-            stroke: '#000000', strokeThickness: 8,
-            align: 'center'
+        const titleText = this.add.text(width / 2, height / 2 - 50, '미로', {
+            fontFamily: 'Arial Black',
+            fontSize: '120px',
+            color: '#ffffff',
+            stroke: '#333333',
+            strokeThickness: 8
         }).setOrigin(0.5);
 
-        this.input.once('pointerdown', () => {
+        const subtitleText = this.add.text(width / 2, height / 2 + 80, '아무키나 누르세요', {
+            fontFamily: 'Arial',
+            fontSize: '24px',
+            color: '#cccccc'
+        }).setOrigin(0.5);
 
-            this.scene.start('Game');
-
+        this.tweens.add({
+            targets: subtitleText,
+            alpha: 0.3,
+            duration: 800,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
         });
+
+        this.input.keyboard?.once('keydown', () => {
+            this.cameras.main.fadeOut(600, 0, 0, 0);
+            this.cameras.main.once('camerafadeoutcomplete', () => {
+                this.scene.start('MultiplayerMaze');
+            });
+        });
+
+        this.input.once('pointerdown', () => {
+            this.cameras.main.fadeOut(600, 0, 0, 0);
+            this.cameras.main.once('camerafadeoutcomplete', () => {
+                this.scene.start('MultiplayerMaze');
+            });
+        });
+
+        this.cameras.main.fadeIn(600, 0, 0, 0);
     }
 }
